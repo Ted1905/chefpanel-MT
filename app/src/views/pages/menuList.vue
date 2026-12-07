@@ -20,7 +20,7 @@ export default {
           this.dishesList = res.data.data;
         })
         .catch((err) => {
-          window.alert(err.response?.data?.message || err.message);
+          window.alert((err.response && err.response.data && err.response.data.message) || err.message);
         });
     },
   },
