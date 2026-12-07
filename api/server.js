@@ -515,30 +515,34 @@ router.put("/api/dishes", (req, res) => {
         _Changed: original ? now : null
     };
 
+    const nextDishes = _dishes.slice();
     if (original) {
-        const index = _dishes.findIndex(item => String(item._id) === String(original._id));
-        _dishes[index] = dish;
+        const index = nextDishes.findIndex(item => String(item._id) === String(original._id));
+        nextDishes[index] = dish;
     } else {
-        _dishes.push(dish);
+        nextDishes.push(dish);
     }
 
     try {
-        saveDishes(_dishes);
+        saveDishes(nextDishes);
     } catch (error) {
         return res.status(500).json({ status: "Failed", message: "Unable to persist dish data" });
     }
+    _dishes = nextDishes;
     res.status(original ? 200 : 201).json({ status: "OK", data: dish });
 });
 
 router.delete("/api/dishes/:_id", (req, res) => {
     const index = _dishes.findIndex(item => String(item._id) === req.params._id);
     if (index === -1) return res.status(404).json({ status: "Failed", message: "Dish not found" });
-    _dishes.splice(index, 1);
+    const nextDishes = _dishes.slice();
+    nextDishes.splice(index, 1);
     try {
-        saveDishes(_dishes);
+        saveDishes(nextDishes);
     } catch (error) {
         return res.status(500).json({ status: "Failed", message: "Unable to persist dish data" });
     }
+    _dishes = nextDishes;
     res.json({ status: "OK", message: "Dish deleted" });
 });
 
