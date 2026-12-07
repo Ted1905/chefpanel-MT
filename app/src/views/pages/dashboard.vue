@@ -69,7 +69,7 @@ export default {
           this.dishesList = res.data.data;
         })
         .catch((err) => {
-          Swal.fire("Request failed", err.response?.data?.message || err.message, "error");
+          Swal.fire("Request failed", (err.response && err.response.data && err.response.data.message) || err.message, "error");
         });
     },
     groupBy(array, key) {
@@ -90,7 +90,7 @@ export default {
           Swal.fire("Deleted!", "Item deleted successfully!", "success");
         })
         .catch((err) => {
-          Swal.fire("Unable to delete", err.response?.data?.message || err.message, "error");
+          Swal.fire("Unable to delete", (err.response && err.response.data && err.response.data.message) || err.message, "error");
         });
     },
     changeStatus(item) {
@@ -100,7 +100,7 @@ export default {
         is_active: item.is_active
       }).catch(err => {
         item.is_active = previous;
-        Swal.fire("Unable to change status", err.response?.data?.message || err.message, "error");
+        Swal.fire("Unable to change status", (err.response && err.response.data && err.response.data.message) || err.message, "error");
       });
     },
   },
