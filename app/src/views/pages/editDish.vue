@@ -3,51 +3,52 @@ import axios from "axios";
 import Swal from "sweetalert2";
 
 export default {
-  name: "addDish",
+  name: "editDish",
   data() {
     return {
-      dishesList: [],
-      dish: {},
+      saving: false,
+      dish: {
+        _id: null,
+        name: "",
+        description: "",
+        category: "",
+        calories: 0,
+        waiting_time: 5,
+        price: 0,
+        is_active: true,
+        image: ""
+      }
     };
   },
   mounted() {
-    this.getDishData();
+    axios.get("http://localhost:9000/api/dishes/" + encodeURIComponent(this.$route.params.id))
+      .then(res => {
+        this.dish = res.data.data;
+      })
+      .catch(err => Swal.fire("Unable to load dish", err.response?.data?.message || err.message, "error"));
   },
   methods: {
-    getDishData() {
-      axios
-        .get(`http://localhost:9000/api/dishes/${this.$route.params.id}`)
-        .then((res) => {
-          this.dish = res.data.data;
-        })
-        .catch((err) => {
-          this.errors.push(err);
-        });
-    },
-
     handleSubmit() {
-      axios
-        .put(`http://localhost:9000/api/dishes`, this.dish)
-        .then((res) => {
-          this.dishesList = res.data.data;
-          Swal.fire(
-            "Dish Updated!",
-            "Dish updated successfully! Please wait...",
-            "success"
-          );
-          setTimeout(() => {
-            this.$router.push("/");
-          }, 1000);
+      if (this.saving) return;
+      this.saving = true;
+      axios.put("http://localhost:9000/api/dishes", {
+        ...this.dish,
+        calories: Number(this.dish.calories),
+        waiting_time: Number(this.dish.waiting_time),
+        price: Number(this.dish.price)
+      })
+        .then(() => {
+          Swal.fire("Dish updated", "Saved successfully.", "success");
+          this.$router.push("/");
         })
-        .catch((err) => {
-          this.errors.push(err);
+        .catch(err => Swal.fire("Unable to save dish", err.response?.data?.message || err.message, "error"))
+        .finally(() => {
+          this.saving = false;
         });
-    },
-  },
+    }
+  }
 };
 </script>
-
-
 <template>
   <div>
     <div class="page-main">
@@ -185,8 +186,8 @@ export default {
                       <label for="calories">calories</label>
                       <input
                         id="calories"
-                        v-model="dish.calories"
-                        type="text"
+                        v-model.number="dish.calories"
+                        type="number" min="0" step="0.1"
                         class="form-control"
                       />
                     </div>
@@ -207,8 +208,8 @@ export default {
                       <label for="waiting_time">Waiting Time</label>
                       <input
                         id="waiting_time"
-                        v-model="dish.waiting_time"
-                        type="text"
+                        v-model.number="dish.waiting_time"
+                        type="number" min="1" step="1"
                         class="form-control"
                       />
                     </div>
@@ -218,8 +219,8 @@ export default {
                       <label for="price">Price</label>
                       <input
                         id="price"
-                        v-model="dish.price"
-                        type="text"
+                        v-model.number="dish.price"
+                        type="number" min="0" step="0.01"
                         class="form-control"
                       />
                     </div>
