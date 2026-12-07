@@ -33,7 +33,7 @@ export default {
           Swal.fire("Dish created", "Saved successfully.", "success");
           this.$router.push("/menu-list");
         })
-        .catch(err => Swal.fire("Unable to save dish", err.response?.data?.message || err.message, "error"))
+        .catch(err => Swal.fire("Unable to save dish", (err.response && err.response.data && err.response.data.message) || err.message, "error"))
         .finally(() => {
           this.saving = false;
         });
