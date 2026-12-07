@@ -3,7 +3,8 @@ const bodyParser = require("body-parser");
 const router = express.Router();
 const cors = require("cors")
 const app = express();
-const port = 9000;
+const port = Number(process.env.PORT) || 9000;
+const { validateDish } = require("./dishValidation");
 const { uuid } = require("uuidv4");
 
 // setup middleware
@@ -470,102 +471,72 @@ var _dishes = [
     },
 ];
 
-// get dishes
-router.get('/api/dishes', (req, res) => {
+function parseLegacyNumber(value) {
+    if (typeof value === "number") return value;
+    if (typeof value !== "string") return NaN;
+    const normalized = value.replace(",", ".").replace(/[^0-9.]/g, "");
+    return Number(normalized);
+}
 
-    let reversed = _dishes.map((item, idx) => _dishes[_dishes.length - 1 - idx])
+_dishes = _dishes.map(dish => ({
+    ...dish,
+    price: parseLegacyNumber(dish.price),
+    calories: parseLegacyNumber(dish.calories),
+    waiting_time: parseLegacyNumber(dish.waiting_time)
+}));
 
-    res.json({
-        status: "OK",
-        data: reversed
-    });
+router.get("/api/dishes", (req, res) => {
+    res.json({ status: "OK", data: [..._dishes].reverse() });
 });
 
-
-// clear dishes
-router.get('/api/dishes/clear', (req, res) => {
-    _dishes = [];
-
-    res.json({
-        status: "OK"
-    });
+router.get("/api/dishes/:_id", (req, res) => {
+    const dish = _dishes.find(item => String(item._id) === req.params._id);
+    if (!dish) return res.status(404).json({ status: "Failed", message: "Dish not found" });
+    res.json({ status: "OK", data: dish });
 });
 
-// get dish by id
-router.get('/api/dishes/:_id', (req, res) => {
-    const dish = _dishes.find(x => x._id == req.params._id);
-
-    res.json({
-        status: "OK",
-        data: dish ? dish : null
-    });
-});
-
-// insert/update dish
-router.put('/api/dishes', (req, res) => {
-    if (req.body == null) {
-        res.json({
-            status: "Failed",
-            message: "No content provided"
-        });
-    }
-    else {
-        let dish = req.body,
-            status = "OK";
-
-        if (!dish._id) {
-            //
-            dish._id = uuid();
-            dish._Created = new Date();
-            dish._Changed = null;
-
-            //
-            _dishes.push(dish);
-        }
-        else {
-            //
-            const dishIndex = _dishes.findIndex(x => x._id === dish._id);
-
-            //
-            if (dishIndex >= 0) {
-                //
-                dish._Changed = new Date();
-
-                //
-                _dishes[dishIndex] = dish;
-            }
-            else {
-                //
-                status = `dish not found for _id ${dish._id}`;
-            }
-        }
-
-        res.json({
-            status: status,
-            data: dish
-        });
-    }
-});
-
-// delete dish
-router.delete('/api/dishes/:_id', (req, res) => {
-    let dishIndex = _dishes.findIndex(x => x._id == req.params._id);
-
-    if (dishIndex !== -1) {
-        _dishes.splice(dishIndex, 1);
+router.put("/api/dishes", (req, res) => {
+    const result = validateDish(req.body);
+    if (result.error) {
+        return res.status(400).json({ status: "Failed", message: result.error });
     }
 
-    res.json({
-        status: "OK",
-        message: dishIndex !== -1 ? "Dish deleted" : "Dish not found"
-    });
+    const original = req.body._id == null ? null : _dishes.find(item => String(item._id) === String(req.body._id));
+    if (req.body._id != null && !original) {
+        return res.status(404).json({ status: "Failed", message: "Dish not found" });
+    }
+
+    const now = new Date().toISOString();
+    const dish = {
+        ...result.data,
+        _id: original ? original._id : uuid(),
+        _Created: original ? original._Created : now,
+        _Changed: original ? now : null
+    };
+
+    if (original) {
+        const index = _dishes.findIndex(item => String(item._id) === String(original._id));
+        _dishes[index] = dish;
+    } else {
+        _dishes.push(dish);
+    }
+
+    res.status(original ? 200 : 201).json({ status: "OK", data: dish });
 });
 
+router.delete("/api/dishes/:_id", (req, res) => {
+    const index = _dishes.findIndex(item => String(item._id) === req.params._id);
+    if (index === -1) return res.status(404).json({ status: "Failed", message: "Dish not found" });
+    _dishes.splice(index, 1);
+    res.json({ status: "OK", message: "Dish deleted" });
+});
 
-//
 app.use(router);
 
-//
-app.listen(port, () => {
-    console.log(`api is ready on http://localhost:${port}`)
-});
+if (require.main === module) {
+    app.listen(port, "127.0.0.1", () => {
+        process.stdout.write("ChefPanel API ready on http://127.0.0.1:" + port + "\n");
+    });
+}
+
+module.exports = app;
