@@ -82,12 +82,6 @@ export default {
       });
       return result;
     },
-    /* group() {
-      const byBreed = groupBy(this.dishesList, (item) => {
-        return item.category;
-      });
-      console.log(byBreed);
-    }, */
     deleteDish(Id) {
       axios
         .delete(`http://localhost:9000/api/dishes/${Id}`)
@@ -96,8 +90,6 @@ export default {
           Swal.fire("Deleted!", "Item deleted successfully!", "success");
         })
         .catch((err) => {
-          Swal.fire("Request failed", err.response?.data?.message || err.message, "error");
-          this.getDishesList();
           Swal.fire("Unable to delete", err.response?.data?.message || err.message, "error");
         });
     },
