@@ -54,7 +54,7 @@ export default {
   },
   mounted() {
     this.getDishesList();
-    this.group();
+    
   },
   computed: {
     groups() {
@@ -66,11 +66,10 @@ export default {
       axios
         .get(`http://localhost:9000/api/dishes`)
         .then((res) => {
-          this.dishesList = [];
           this.dishesList = res.data.data;
         })
         .catch((err) => {
-          this.errors.push(err);
+          Swal.fire("Request failed", err.response?.data?.message || err.message, "error");
         });
     },
     groupBy(array, key) {
@@ -97,31 +96,20 @@ export default {
           Swal.fire("Deleted!", "Item deleted successfully!", "success");
         })
         .catch((err) => {
-          this.errors.push(err);
+          Swal.fire("Request failed", err.response?.data?.message || err.message, "error");
           this.getDishesList();
-          Swal.fire("Deleted!", "Item deleted successfully!", "success");
+          Swal.fire("Unable to delete", err.response?.data?.message || err.message, "error");
         });
     },
-
     changeStatus(item) {
-      if (item.is_active === true) {
-        item.is_active = false;
-      } else {
-        item.is_active = true;
-      }
-
-      axios
-        .put(`http://localhost:9000/api/dishes`, item)
-        .then(() => {
-          Swal.fire(
-            "Item Updated!",
-            "Item updated successfully!",
-            "success"
-          );
-        })
-        .catch((err) => {
-          this.errors.push(err);
-        });
+      const previous = !item.is_active;
+      axios.put("http://localhost:9000/api/dishes", {
+        ...item,
+        is_active: item.is_active
+      }).catch(err => {
+        item.is_active = previous;
+        Swal.fire("Unable to change status", err.response?.data?.message || err.message, "error");
+      });
     },
   },
 };
@@ -332,9 +320,12 @@ export default {
                             /><span class="ml-2">{{ row.value }}</span>
                           </div>
                         </template>
+                        <template v-slot:cell(price)="row"><span>{{ '€' + Number(row.item.price).toFixed(2) }}</span></template>
+                        <template v-slot:cell(calories)="row"><span>{{ row.item.calories + ' kcal' }}</span></template>
+                        <template v-slot:cell(waiting_time)="row"><span>{{ row.item.waiting_time + ' min' }}</span></template>
                         <template v-slot:cell(is_active)="row">
                           <b-form-checkbox
-                            v-model="row.value"
+                            v-model="row.item.is_active"
                             name="check-button"
                             switch
                             @change="changeStatus(row.item)"
