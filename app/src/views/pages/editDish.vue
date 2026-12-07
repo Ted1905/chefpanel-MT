@@ -25,7 +25,7 @@ export default {
       .then(res => {
         this.dish = res.data.data;
       })
-      .catch(err => Swal.fire("Unable to load dish", err.response?.data?.message || err.message, "error"));
+      .catch(err => Swal.fire("Unable to load dish", (err.response && err.response.data && err.response.data.message) || err.message, "error"));
   },
   methods: {
     handleSubmit() {
@@ -41,7 +41,7 @@ export default {
           Swal.fire("Dish updated", "Saved successfully.", "success");
           this.$router.push("/");
         })
-        .catch(err => Swal.fire("Unable to save dish", err.response?.data?.message || err.message, "error"))
+        .catch(err => Swal.fire("Unable to save dish", (err.response && err.response.data && err.response.data.message) || err.message, "error"))
         .finally(() => {
           this.saving = false;
         });
