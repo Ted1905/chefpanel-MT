@@ -54,7 +54,7 @@ export default {
   },
   mounted() {
     this.getDishesList();
-    this.group();
+
   },
   computed: {
     groups() {
@@ -70,7 +70,7 @@ export default {
           this.dishesList = res.data.data;
         })
         .catch((err) => {
-          this.errors.push(err);
+          Swal.fire("Request failed", (err.response && err.response.data && err.response.data.message) || "Please check the API connection.", "error");
         });
     },
     groupBy(array, key) {
@@ -89,39 +89,25 @@ export default {
       });
       console.log(byBreed);
     }, */
-    deleteDish(Id) {
-      axios
-        .delete(`http://localhost:9000/api/dishes/${Id}`)
-        .then(() => {
-          this.getDishesList();
-          Swal.fire("Deleted!", "Item deleted successfully!", "success");
-        })
-        .catch((err) => {
-          this.errors.push(err);
-          this.getDishesList();
-          Swal.fire("Deleted!", "Item deleted successfully!", "success");
-        });
-    },
-
-    changeStatus(item) {
-      if (item.is_active === true) {
-        item.is_active = false;
-      } else {
-        item.is_active = true;
+    async deleteDish(id) {
+      const result = await Swal.fire({ title: 'Delete this dish?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Delete' });
+      if (!result.isConfirmed) return;
+      try {
+        await axios.delete('http://localhost:9000/api/dishes/' + id);
+        this.getDishesList();
+        Swal.fire('Deleted', 'Dish deleted successfully.', 'success');
+      } catch (err) {
+        Swal.fire('Delete failed', 'The dish was not deleted.', 'error');
       }
-
-      axios
-        .put(`http://localhost:9000/api/dishes`, item)
-        .then(() => {
-          Swal.fire(
-            "Item Updated!",
-            "Item updated successfully!",
-            "success"
-          );
-        })
-        .catch((err) => {
-          this.errors.push(err);
-        });
+    },
+    async changeStatus(item, value) {
+      try {
+        await axios.put('http://localhost:9000/api/dishes', { ...item, is_active: value });
+        this.getDishesList();
+      } catch (err) {
+        this.getDishesList();
+        Swal.fire('Update failed', 'Availability was not updated.', 'error');
+      }
     },
   },
 };
@@ -137,7 +123,7 @@ export default {
           <h1>ChefMehmet</h1>
         </div>
         <div class="menu-links">
-          <router-link to="/dashboard" class="active">
+          <router-link to="/" class="active">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="16"
@@ -332,12 +318,15 @@ export default {
                             /><span class="ml-2">{{ row.value }}</span>
                           </div>
                         </template>
+                        <template v-slot:cell(price)="row">€{{ Number(row.value).toFixed(2) }}</template>
+                        <template v-slot:cell(calories)="row">{{ row.value }} kcal</template>
+                        <template v-slot:cell(waiting_time)="row">{{ row.value }} min</template>
                         <template v-slot:cell(is_active)="row">
                           <b-form-checkbox
-                            v-model="row.value"
+                            :checked="row.item.is_active"
                             name="check-button"
                             switch
-                            @change="changeStatus(row.item)"
+                            @change="changeStatus(row.item, $event)"
                           >
                           </b-form-checkbox>
                         </template>
@@ -421,9 +410,7 @@ export default {
                             :src="item.image"
                             width="30"
                           /><span class="ml-2">{{ item.name }}</span>
-                          <span class="badge badge-success ml-auto">{{
-                            item.price
-                          }}</span>
+                          <span class="badge badge-success ml-auto">€{{ Number(item.price).toFixed(2) }}</span>
                         </div>
                       </div>
                     </div>

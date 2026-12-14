@@ -1,19 +1,3 @@
-# chefmehmet
+# ChefPanel Web Application
 
-> A Vue.js project
-
-## Build Setup
-
-``` bash
-# install dependencies
-npm install
-
-# serve with hot reload at localhost:8080
-npm run dev
-
-# build for production with minification
-npm run build
-
-# build for production and view the bundle analyzer report
-npm run build --report
-```
+Vue 2.7, BootstrapVue and Vite. Run `npm install`, `npm run dev` and open http://localhost:8080 while the API is running at http://localhost:9000. Run `npm run build` to check the production bundle. See the root README for setup and project scope.

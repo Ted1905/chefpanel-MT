@@ -1,4 +1,5 @@
 <script>
+import Swal from "sweetalert2";
 import axios from "axios";
 
 export default {
@@ -20,7 +21,7 @@ export default {
           this.dishesList = res.data.data;
         })
         .catch((err) => {
-          this.errors.push(err);
+          Swal.fire("Request failed", (err.response && err.response.data && err.response.data.message) || "Please check the API connection.", "error");
         });
     },
   },
@@ -143,10 +144,10 @@ export default {
                       <strong>{{ item.name }}</strong>
                       <p>{{ item.description }}</p>
                       <div class="row py-2">
-                        <div class="col-6 "><b>Calories: </b> <br> {{ item.calories }}</div>
-                        <div class="col-6"><b>Waiting Time: </b> <br>{{ item.waiting_time }}</div>
+                        <div class="col-6 "><b>Calories: </b> <br> {{ item.calories }} kcal</div>
+                        <div class="col-6"><b>Waiting Time: </b> <br>{{ item.waiting_time }} min</div>
                       </div>
-                      <div class="price">{{ item.price }}</div>
+                      <div class="price">€{{ Number(item.price).toFixed(2) }}</div>
                     </div>
                   </div>
                 </div>

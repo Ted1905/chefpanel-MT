@@ -7,31 +7,31 @@ const routes = [
   {
     path: '/',
     name: 'dashboard',
-    component: () => import('../views/pages/dashboard'),
+    component: () => import('../views/pages/dashboard.vue'),
     meta: { guest: true },
   },
   {
     path: '/menu-list',
     name: 'menuList',
-    component: () => import('../views/pages/menuList'),
+    component: () => import('../views/pages/menuList.vue'),
     meta: { guest: true },
   },
   {
     path: '/add-dish',
     name: 'addDish',
-    component: () => import('../views/pages/addDish'),
+    component: () => import('../views/pages/addDish.vue'),
     meta: { guest: true },
   },
   {
     path: '/edit-dish/:id',
     name: 'editDish',
-    component: () => import('../views/pages/editDish'),
+    component: () => import('../views/pages/editDish.vue'),
     meta: { guest: true },
   },
   {
     path: '/menu',
     name: 'menu',
-    component: () => import('../views/pages/menu'),
+    component: () => import('../views/pages/menu.vue'),
     meta: { guest: true },
   },
 
@@ -39,7 +39,7 @@ const routes = [
 
 const router = new Router({
   mode: "hash",
-  base: process.env.BASE_URL,
+  base: import.meta.env.BASE_URL,
   routes,
 });
 

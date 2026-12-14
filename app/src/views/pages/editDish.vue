@@ -3,7 +3,7 @@ import axios from "axios";
 import Swal from "sweetalert2";
 
 export default {
-  name: "addDish",
+  name: "editDish",
   data() {
     return {
       dishesList: [],
@@ -21,7 +21,7 @@ export default {
           this.dish = res.data.data;
         })
         .catch((err) => {
-          this.errors.push(err);
+          Swal.fire("Request failed", (err.response && err.response.data && err.response.data.message) || "Please check the API connection.", "error");
         });
     },
 
@@ -40,7 +40,7 @@ export default {
           }, 1000);
         })
         .catch((err) => {
-          this.errors.push(err);
+          Swal.fire("Request failed", (err.response && err.response.data && err.response.data.message) || "Please check the API connection.", "error");
         });
     },
   },
@@ -163,7 +163,7 @@ export default {
                       <label for="name">Name</label>
                       <input
                         id="name"
-                        v-model="dish.name"
+                        v-model="dish.name" required
                         type="text"
                         class="form-control"
                       />
@@ -174,7 +174,7 @@ export default {
                       <label for="category">Category</label>
                       <input
                         id="category"
-                        v-model="dish.category"
+                        v-model="dish.category" required
                         type="text"
                         class="form-control"
                       />
@@ -182,11 +182,11 @@ export default {
                   </div>
                   <div class="col-md-4">
                     <div class="form-group text-left">
-                      <label for="calories">calories</label>
+                      <label for="calories">Calories (kcal)</label>
                       <input
                         id="calories"
-                        v-model="dish.calories"
-                        type="text"
+                        v-model.number="dish.calories"
+                        type="number" min="0" max="100000" step="any" required
                         class="form-control"
                       />
                     </div>
@@ -204,22 +204,22 @@ export default {
                   </div>
                   <div class="col-md-4">
                     <div class="form-group text-left">
-                      <label for="waiting_time">Waiting Time</label>
+                      <label for="waiting_time">Waiting Time (min)</label>
                       <input
                         id="waiting_time"
-                        v-model="dish.waiting_time"
-                        type="text"
+                        v-model.number="dish.waiting_time"
+                        type="number" min="0" max="1440" step="1" required
                         class="form-control"
                       />
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="form-group text-left">
-                      <label for="price">Price</label>
+                      <label for="price">Price (EUR)</label>
                       <input
                         id="price"
-                        v-model="dish.price"
-                        type="text"
+                        v-model.number="dish.price"
+                        type="number" min="0" max="100000" step="0.01" required
                         class="form-control"
                       />
                     </div>
